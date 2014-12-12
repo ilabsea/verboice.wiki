@@ -1,0 +1,23 @@
+= Scenario 1 =
+
+* Host with single network interface
+* VM with static IP address
+
+# With the VM turned off, enable only the first adapter in VirtualBox in bridged mode with the host active interface
+# Start the VM (it might take a while this time) and login (user: vagrant, password: vagrant)
+# Open the network interfaces configuration file. For example to edit with "nano" editor:
+{{{
+vagrant@precise64:~$ sudo nano /etc/network/interfaces
+}}}
+# For the primary network adapter (eth0) enter this configuration filling the correct IP address and netmask:
+{{{
+auto eth0
+iface eth0 inet static
+    address 1.2.3.4
+    netmask 255.255.255.0
+}}}
+# For the second adapter (eth1) remove all the configuration. Save the file (Ctrl+x) and restart the VM:
+{{{
+vagrant@precise64:~$ sudo reboot
+}}}
+# For the GSM modem, connect it to the same network and assign another static IP address to it.

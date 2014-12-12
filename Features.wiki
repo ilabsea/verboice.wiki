@@ -1,0 +1,8 @@
+= Features =
+
+  * Create workflows from the website or let Verboice ask your application the workflow via an HTTP request. You can even combine both!
+  * Receive phone calls via different channels.
+  * Make phone calls via an HTTP request.
+  * Get a detailed log of every call.
+
+Want to try it? Follow the [[GettingStarted|Getting Started]] guide.
