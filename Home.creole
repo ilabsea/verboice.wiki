@@ -19,4 +19,3 @@ Of course, this is the big picture. You can also [[Features|read about everythin
 
 For more info see the topics below
 
-<<toc / >>
