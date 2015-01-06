@@ -1,6 +1,6 @@
 = Creating a Skype channel =
 
-You first have to get a [[http://www.skype.com/intl/en-us/business/skype-connect/|Skype Connect]] account.
+You first have to get a [http://www.skype.com/intl/en-us/business/skype-connect/ Skype Connect] account.
 
 Then, you have to create a "Skype" channel in Verboice, and provide the username and password.
 
