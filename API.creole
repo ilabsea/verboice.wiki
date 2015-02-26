@@ -45,6 +45,7 @@ These can be specified with query parameters. For example, to define an "age" va
 
   * **schedule_id** or **schedule** to specify the schedule to use with and id or name, respectively
   * **not_before** to specify that the call must not be issued before a date (for example: '2012-01-02 10:11:12')
+  * **not_after** to specify that the call must not be issued after a date (for example: '2012-01-02 10:11:12')
   * **time_zone** to specify a time zone for the previous parameter (for example: 'Buenos Aires')
 
 == Get all contacts in a project ==
