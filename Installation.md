@@ -23,7 +23,16 @@ Now it's time to install the required packages:
 sudo apt-get install ruby1.9.3 apache2 asterisk erlang erlang-dev mercurial git mailutils \
       libxml2-dev libxslt1-dev mysql-server libmysqlclient-dev lame sox libsox-fmt-mp3 nodejs \
       libcurl4-openssl-dev apache2-threaded-dev libapr1-dev libaprutil1-dev libyaml-dev postfix \
-      festival libzmq-dev
+      festival libzmq3-dev
+```
+
+Note that Ubuntu 12.04 and earlier do not have `libzmq3-dev` on the default repositories, so if installation fails, you need to add the following repository:
+
+```
+#!bash
+sudo add-apt-repository ppa:chris-lea/zeromq
+sudo apt-get update
+sudo apt-get install libzmq3-dev
 ```
 
 ### Bundler ###
