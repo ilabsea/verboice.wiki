@@ -1,15 +1,54 @@
-== Setup instructions for FreePBX ==
+# Setup instructions for FreePBX
 
 Follow these steps to get Verboice running on top of a FreePBX box. These instructions assume that you already have a FreePBX system installed and running, and you are able to login as **root** to run these shell commands.
 
-== Notes about FreePBX and conflicts with Verboice ==
+## Notes about FreePBX and conflicts with Verboice
+
 The Fail2ban module on FreePBX can interfere with communications to a GSM gateway/SIP server if you are accessing it on its own ipaddress on the network.
 
-Do not install IPv6 networking as this causes conflicts with Verboice  
+Do not install IPv6 networking as this causes conflicts with Verboice.
 
-== Prerequisites ==
+## Prerequisites
 
 There are some libraries and packages needed to run Verboice.
+
+### Erlang
+
+We will use the prebuilt binaries from [Erlang Solutions](https://www.erlang-solutions.com/). First add the repository:
+
+```
+# wget http://packages.erlang-solutions.com/erlang-solutions-1.0-1.noarch.rpm
+# rpm -Uvh erlang-solutions-1.0-1.noarch.rpm
+```
+
+Then install the Erlang packages using yum:
+
+```
+# yum install -y erlang
+```
+
+### Tools and libraries
+
+Enable the Extra Packages for Enterprise Linux (EPEL) repository first:
+
+```
+# yum install -y epel-release
+```
+
+Then install the required tools and libraries:
+
+```
+# yum install -y gcc git make openssl-devel libyaml-devel libffi-devel readline-devel zlib-devel gdbm-devel ncurses-devel libxml2-devel libxslt-devel zeromq3-devel mysql-devel nodejs festival monit
+```
+
+We will compile and install some libraries from source, so we need to add `/usr/local/lib` to the library path. To do that, create a file `/etc/ld.so.conf.d/local.conf` with the path and run `ldconfig` to update the cache:
+
+```
+# echo /usr/local/bin > /etc/ld.so.conf.d/local.conf
+# ldconfig
+```
+
+
 
 === RVM ===
 
