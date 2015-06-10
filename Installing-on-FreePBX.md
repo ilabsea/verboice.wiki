@@ -1,5 +1,3 @@
-# Setup instructions for FreePBX
-
 Follow these steps to get Verboice running on top of a FreePBX box. These instructions assume that you already have a FreePBX system installed and running, and you are able to login as **root** to run these shell commands.
 
 ## Notes about FreePBX and conflicts with Verboice
@@ -48,236 +46,195 @@ We will compile and install some libraries from source, so we need to add `/usr/
 # ldconfig
 ```
 
+Next compile and install [lame](http://lame.sourceforge.net/):
 
-
-=== RVM ===
-
-[[http://rvm.beginrescueend.com/|Ruby Version Manager]] is the most convenient way to run the required version of Ruby.
-First, **git** package must be installed:
-
-{{{
-install epel repository
-http://www.rackspace.com/knowledge_center/article/installing-rhel-epel-repo-on-centos-5x-or-6x
-
-# yum install git
-}}}
-
-After that we can proceed with RVM installation:
-
-{{{
-# curl -L get.rvm.io | bash -s stable
-}}}
-
-For more details about RVM setup read: [[https://rvm.io/rvm/install/]].
-Now we can install the required version of Ruby:
-{{{
-# yum install gcc-c++ patch readline readline-devel zlib zlib-devel libyaml-devel libffi-devel openssl-devel make bzip2 autoconf automake libtool bison
-
-It is necessary to logout and then login again before executing the following command:
-
-# rvm install 1.9.3   (at current time of writing, version: ruby-1.9.3-p429. This will have implications in later steps)
-}}}
-
-=== Node.js ===
-
-Rails requires a Javascript runtime to compile the assets. By default, FreePBX comes with the SpiderMonkey engine, which will cause an "Internal error: too much recursion" when running "rake assets:precompile". So be sure to install Node.js as a Javascript runtime:
-
-{{{
-su - 
-yum install openssl-devel
-cd /usr/local/src
-wget http://nodejs.org/dist/node-latest.tar.gz
-tar zxvf node-latest.tar.gz
-(cd into extracted folder: ex "cd node-v0.10.3")
-./configure
-make
-make install
-}}}
-
-=== Other packages ===
-
-Run these commands to install other Verboice dependencies:
-{{{
-# yum install mercurial
-# yum install libxml2-devel libxslt-devel mysql-devel   (some of these may have been installed as dependencies earlier)
-# yum install curl-devel
-# yum install festival
-}}}
-
-Also, **lame** must be installed from sources (it is not available as a package)
-{{{
+```
 # wget http://sourceforge.net/projects/lame/files/lame/3.98.4/lame-3.98.4.tar.gz
 # tar xvfz lame-3.98.4.tar.gz
 # cd lame-3.98.4
-# ./configure --prefix=/
-# make
-# make install
-}}}
+# ./configure && make && make install
+```
 
-== Prepare MySQL database ==
+### Ruby
+
+Currently there's not official Ruby package for the version required by Verboice (as of this writing 1.9.3-p550, but check https://github.com/instedd/verboice/blob/stable/.ruby-version), so we will use [ruby-build](https://github.com/sstephenson/ruby-build/) to compile from source and install to `/usr/local`.
+
+Checkout and install `ruby-build`:
+
+```
+# git clone https://github.com/sstephenson/ruby-build.git
+# ruby-build/install.sh
+```
+
+And then build and install Ruby and required gems:
+
+```
+# ruby-build 1.9.3-p550 /usr/local
+# gem install bundler
+# gem install passenger
+```
+
+## Prepare MySQL database
 
 Login to the MySQL console with the root user and the password set during FreePBX setup:
-{{{
-# mysql -u root -p (note: press enter when prompted for password if you have not set the root password)
-}}}
+
+```
+# mysql -u root -p
+```
 
 Now run the following commands to create the database for Verboice:
-{{{
-create database verboice;
-create user 'verboice'@'localhost';
-grant all on verboice.* to 'verboice'@'localhost';
-flush privileges;
-exit
-}}}
+
+```
+mysql> create database verboice;
+mysql> grant all on verboice.* to 'verboice'@'localhost' identified by 'secret';
+mysql> flush privileges;
+mysql> exit
+```
 
 
-== Prepare Verboice ==
+## Prepare Verboice
 
-=== Checkout Source Code ===
-Let's checkout Verboice code:
+### Checkout the source code
 
-{{{
+Let's checkout the stable branch of Verboice code:
+
+```
 # cd /opt
-# hg clone https://bitbucket.org/instedd/verboice
-# rvm gemset create verboice
-# cd verboice             (accept rvm security message here)
-# bundle install --deployment --path .bundle --without development test
+# git clone -b stable
+# cd verboice
+```
+
+### Configure Verboice
+
+Run the following commands to modify `config/database.yml` using the credentials in the MySQL preparation section above:
+
+```
+# script/update_yml_config config/database.yml production username verboice
+# script/update_yml_config config/database.yml production password secret
+```
+
+Update `config/verboice.yml` with your hostname:
+
+```
+# script/update_yml_config config/verboice.yml default_url_options host my-freepbx-host.mydomain:3000
+# script/update_yml_config config/verboice.yml asset_host http://my-freepbx-host.mydomain:3000/
+```
+
+Lastly, update the broker config file at `broker/verboice.config`:
+
+```
+# script/update_erl_config broker/verboice.config verboice db_name verboice
+# script/update_erl_config broker/verboice.config verboice db_user verboice
+# script/update_erl_config broker/verboice.config verboice db_pass secret
+# script/update_erl_config broker/verboice.config verboice asterisk_config_dir /etc/asterisk
+# script/update_erl_config broker/verboice.config verboice asterisk_sounds_dir /var/lib/asterisk/sounds
+# script/update_erl_config broker/verboice.config verboice crypt_secret super_secret
+```
+
+The last value (`crypt_secret`) must be the same as the `encryption_key` for the production section in `config/credentials.yml`.
+
+Lastly, open the file `broker/verboice.config` and find the line/section that contains:
+
+```
+{poirot,[{source,<<"verboice-broker">>},{receiver,[]}]},
+```
+
+and change it to:
+
+```
+{poirot,[{source,<<"verboice-broker">>},{sender,zmq}]},
+```
+
+Please not the trailing comma.
+
+### Prepare Verboice to run
+
+Next, install the bundler gems and download the broker dependencies:
+
+```
+# bundle install --deployment --path vendor/bundle --without development test
+# (cd broker && make)
+```
+
+And compile the web assets and load the database schema:
+
+```
 # rake assets:precompile
-# rvm wrapper 1.9.3-p429@verboice "" bundle
-}}}
+# rake db:schema:load RAILS_ENV=production
+```
 
 
-=== Setup Database ===
-Now edit the database configuration file (config/database.yml) and set the username and password for the production database:
+## Testing
 
-{{{
-#!yaml
-production:
-  adapter: mysql2
-  encoding: utf8
-  reconnect: false
-  database: verboice
-  pool: 5
-  username: verboice
-  password:
-}}}
+### Test the web application
 
-Load the database schema:
+You can now test that the web application works by manually starting Passenger:
 
-{{{
-rake db:schema:load RAILS_ENV=production
-}}}
-
-== Setup Asterisk ==
-Edit the file at config/asterisk.yml and change the paths:
-{{{
-sounds_dir: /var/lib/asterisk/sounds
-config_dir: /usr/local/asterisk/etc/asterisk
-ami_port: 5038
-call_manager_port: 19000
-agi_use_pipe_separator: true
-}}}
-
-=== Install Passenger (web server) ===
-We will use standalone Passenger to run the web frontend:
-
-{{{
-# gem install passenger
-# rvm wrapper 1.9.3@verboice "" passenger
-}}}
-
-Ensure the log file is accessible by Passenger:
-
-{{{
-# touch log/production.log
-# chmod 0666 log/production.log
-}}}
-
-Check if it works fine. It'll probably compile the runtime the first time it runs (stop with Ctrl+C):
-{{{
+```
 # passenger start -e production
-}}}
+```
 
-==Install Nginx==
+Try navigating to http://localhost:3000. You should get the welcome page. Type Ctrl-C in the console to stop Passenger.
 
-   # cd /opt
-   # wget http://nginx.org/download/nginx-1.2.4.tar.gz
-   # tar xvfz nginx-1.2.4.tar.gz
-   # yum install pcre-devel
-   # cd nginx-1.2.4
-   # Configure with necessary module (here you'll have to change the local repository of passenger)
-    ./configure --prefix=/opt/nginx --with-http_ssl_module --with-http_gzip_static_module --with-cc-opt=-Wno-error --with-pcre --add-module=/usr/local/rvm/gems/ruby-1.9.3-p385/gems/passenger-3.0.19/ext/nginx
-   # make
-   # make install
 
-Place the verboice nginx.conf file into your server
-   # mv /opt/nginx/conf/nginx.conf /opt/nginx/conf/nginx.conf.orig
-   # nano /opt/nginx/conf/nginx.conf (copy the text from the end of this file)
+### Test the broker
 
- *Test to make sure it works
-  # /opt/nginx/sbin/nginx
-If you get no output then it's working. 
-If you get nginx: [emerg] bind() to 0.0.0.0:80 failed (98: Address already in use)
-then probably apache (httpd) is running
-   # service httpd status
-   # service httpd stop (if status was running)
-   # /opt/nginx/sbin/nginx
+Start the broker manually:
 
-== Setup Monit ==
-Monit will be used for starting, stopping and monitoring the Verboice processes:
+```
+# cd broker
+# make run
+```
 
-{{{
-# yum install monit
-}}}
+If everything is setup correctly, you should be in the Erlang console. Run the command:
 
-Edit the Monit configuration file (/etc/monit.conf) and uncomment these lines:
-{{{
-set httpd port 2812 and
-     use address localhost  # only accept connection from localhost
-     allow localhost        # allow localhost to connect to the server and
-}}}
+```
+1> application:which_applications().
+```
 
-Enable monit to start on boot:
-{{{
+(note the final period) to check that the application is running successfully (locate a line that reads `{verboice, [], "1"}`). Exit by pressing Ctrl-G, then `g` and Enter.
+
+## Setting up automatic startup
+
+Setup `monit` for starting and monitoring all the components. First, enable Monit by running:
+
+```
 # chkconfig --add monit
 # chkconfig monit on
-}}}
+```
 
-Create a new Monit configuration file for Veboice at {{{/etc/monit.d/verboice}}} with the content:
+Create a Monit control file in `/etc/monit.d/verboice` with the following contents:
 
-**NOTE:** Please check the exact Ruby version and patch level (1.9.3-p429), it might be different by the time of your setup.
-{{{
-check process verboice-nginx
-  with pidfile /opt/nginx/logs/nginx.pid
-  start "/opt/nginx/sbin/nginx"
-  stop "/opt/nginx/sbin/nginx -s stop"
+```
+check process verboice-web
+  with pidfile /var/run/verboice-web.pid
+  start "/usr/local/bin/passenger start /opt/verboice -e production -d --pid-file /var/run/verboice-web.pid"
+  stop "/usr/local/bin/passenger stop --pid-file /var/run/verboice-web.pid"
   group verboice
 
 check process verboice-broker
-  with pidfile /opt/verboice/tmp/pids/verboice_broker.pid
-  start "/usr/bin/env BUNDLE_GEMFILE=/opt/verboice/Gemfile /usr/local/rvm/wrappers/ruby-1.9.3-p429@verboice/bundle exec /opt/verboice/lib/services/broker_ctl.rb start -- production"
-  stop  "/usr/bin/env BUNDLE_GEMFILE=/opt/verboice/Gemfile /usr/local/rvm/wrappers/ruby-1.9.3-p429@verboice/bundle exec /opt/verboice/lib/services/broker_ctl.rb stop  -- production"
-  group verboice
-
+  with pidfile /var/run/verboice-broker.pid
+  start "/bin/bash -c '/usr/bin/env HOME=/opt/verboice PATH=/usr/local/bin:$PATH make -C /opt/verboice/broker run-prod >> /opt/verboice/log/broker.log 2>&1 & echo $! > /var/run/verboice-broker.pid'"
+  stop "/bin/bash -c 'kill -TERM `cat /var/run/verboice-broker.pid`'"
+ 
 check process verboice-delayed-job
-  with pidfile /opt/verboice/tmp/pids/delayed_job.pid
-  start "/usr/bin/env BUNDLE_GEMFILE=/opt/verboice/Gemfile RAILS_ENV=production /usr/local/rvm/wrappers/ruby-1.9.3-p429@verboice/bundle exec /opt/verboice/script/delayed_job start -- production"
-  stop  "/usr/bin/env BUNDLE_GEMFILE=/opt/verboice/Gemfile RAILS_ENV=production /usr/local/rvm/wrappers/ruby-1.9.3-p429@verboice/bundle exec /opt/verboice/script/delayed_job stop  -- production"
-  group verboice
-}}}
+  with pidfile /var/run/verboice-delayed-job.pid
+  start "/bin/bash -c 'cd /opt/verboice; /usr/bin/env HOME=/opt/verboice PATH=/usr/local/bin:$PATH RAILS_ENV=production /usr/local/bin/rake jobs:work >> /opt/verboice/log/delayed.log 2>&1 & echo $! > /var/run/verboice-delayed-job.pid'" timeout 60 seconds
+  stop "/bin/bash -c 'kill -TERM `cat /var/run/verboice-delayed-job.pid`'"
+```
 
-Now restart Monit and start Verboice services:
+Now restart Monit to start Verboice services:
 
-{{{
-# /etc/init.d/monit restart
+```
+# service monit restart
 # monit -g verboice start all
-}}}
+```
 
-== Setup Asterisk ==
-Some configuration files has to be changed by hand to connect Asterisk with Verboice.
-Let's add a custom context for Verboice. Edit the file /etc/asterisk/extensions_custom.conf and add:
+## Configure Asterisk
 
-{{{
+Some configuration files has to be changed by hand to connect Asterisk with Verboice. Let's add a custom context for Verboice. Edit the file `/etc/asterisk/extensions_custom.conf` and add:
+
+```
 [verboice]
 exten => _X!,1,Answer
 exten => _X!,n,Wait(1)
@@ -285,100 +242,42 @@ exten => _X!,n,AGI(agi://localhost:19000,,${EXTEN})
 
 [verboice-restart]
 exten => _.,1,AGI(agi://localhost:19000,${EXTEN})
-}}}
+```
 
-Also, add an AMI account for Verboice editing the file at /etc/asterisk/manager_custom.conf:
-{{{
+Also, add an AMI account for Verboice editing the file at `/etc/asterisk/manager_custom.conf`:
+
+```
 [verboice]
 secret=verboice
 read=all
 write=all
-}}}
+```
 
-== Configure FreePBX ==
+And finally, change `/etc/asterisk/sip_custom.conf` to load the additional configuration files maintained by Verboice:
+
+```
+#include sip_verboice_channels.conf
+#include sip_verboice_registrations.conf
+```
+
+Then restart Asterisk with:
+
+```
+# service asterisk restart
+```
+
+## Configure FreePBX
+
 Now we are ready to set FreePBX to comunicate with Verboice.
 
-=== Create Custom Destination ===
-For each Verboice channel we must create a custom destination. For this go to "Tools > Custom Destinations" and add a new destination with the address: "verboice,<channel number>,1", where <channel number> is the ID of the channel create in the Verboice interface.
+### Create Custom Destination
 
-=== Route calls from outside ===
-For calls coming from outside the Asterisk box (FXO or E1 cards for example) go to "Setup > Inbound Routes" and create a route using the Custom Destination created before as the destination of this route.
+For each Verboice channel we must create a custom destination. For this go to _"Tools > Custom Destinations"_ and add a new destination with the address: `"verboice,<channel number>,1"`, where <channel number> is the ID of the channel create in the Verboice interface.
 
-=== Route calls from inside ===
-For calls generated from inside the Asterisk box (calls made from soft phones) go to "Setup > Misc Applications" and create a new application with any desired feature code number and using the Custom Destination created before as the destination of this application.
+### Route calls from outside
 
+For calls coming from outside the Asterisk box (FXO or E1 cards for example) go to _"Setup > Inbound Routes"_ and create a route using the Custom Destination created before as the destination of this route.
 
-Nginx.conf (will have to change the two lines that say #CHANGE for the appropiate ruby version
-{{{
+### Route calls from inside
 
-#user  nobody;
-worker_processes  1;
-
-#error_log  logs/error.log;
-#error_log  logs/error.log  notice;
-#error_log  logs/error.log  info;
-
-#pid        logs/nginx.pid;
-
-
-events {
-    worker_connections  1024;
-}
-
-
-http {
-    passenger_root /usr/local/rvm/gems/ruby-1.9.3-p448/gems/passenger-3.0.19; #CHANGE
-    passenger_ruby /usr/local/rvm/wrappers/ruby-1.9.3-p448/ruby;  #CHANGE
-
-    include       mime.types;
-    default_type  application/octet-stream;
-
-    #log_format  main  '$remote_addr - $remote_user [$time_local] "$request" '
-    #                  '$status $body_bytes_sent "$http_referer" '
-    #                  '"$http_user_agent" "$http_x_forwarded_for"';
-
-    #access_log  logs/access.log  main;
-
-    sendfile        on;
-    #tcp_nopush     on;
-
-    #keepalive_timeout  0;
-    keepalive_timeout  65;
-
-    gzip  on;
-
-    server {
-        listen       3000;
-        server_name  localhost;
-        root /opt/verboice/public;
-        passenger_enabled on;
-        passenger_spawn_method conservative;
-	client_max_body_size 8M;
-    }
-
-
-    # HTTPS server
-    #
-    #server {
-    #    listen       443;
-    #    server_name  localhost;
-
-    #    ssl                  on;
-    #    ssl_certificate      cert.pem;
-    #    ssl_certificate_key  cert.key;
-
-    #    ssl_session_timeout  5m;
-
-    #    ssl_protocols  SSLv2 SSLv3 TLSv1;
-    #    ssl_ciphers  HIGH:!aNULL:!MD5;
-    #    ssl_prefer_server_ciphers   on;
-
-    #    location / {
-    #        root   html;
-    #        index  index.html index.htm;
-    #    }
-    #}
-
-}
-
-}}}
+For calls generated from inside the Asterisk box (calls made from soft phones) go to _"Setup > Misc Applications"_ and create a new application with any desired feature code number and using the Custom Destination created before as the destination of this application.
