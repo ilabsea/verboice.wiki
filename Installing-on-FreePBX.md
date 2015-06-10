@@ -145,7 +145,7 @@ and change it to:
 {poirot,[{source,<<"verboice-broker">>},{sender,zmq}]},
 ```
 
-Please not the trailing comma.
+Please note the trailing comma.
 
 ### Prepare Verboice to run
 
