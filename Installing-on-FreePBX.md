@@ -238,10 +238,10 @@ Some configuration files has to be changed by hand to connect Asterisk with Verb
 [verboice]
 exten => _X!,1,Answer
 exten => _X!,n,Wait(1)
-exten => _X!,n,AGI(agi://localhost:19000,,${EXTEN})
+exten => _X!,n,AGI(agi://127.0.0.1:19000,,${EXTEN})
 
 [verboice-restart]
-exten => _.,1,AGI(agi://localhost:19000,${EXTEN})
+exten => _.,1,AGI(agi://127.0.0.1:19000,${EXTEN})
 ```
 
 Also, add an AMI account for Verboice editing the file at `/etc/asterisk/manager_custom.conf`:
