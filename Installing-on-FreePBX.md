@@ -42,7 +42,7 @@ Then install the required tools and libraries:
 We will compile and install some libraries from source, so we need to add `/usr/local/lib` to the library path. To do that, create a file `/etc/ld.so.conf.d/local.conf` with the path and run `ldconfig` to update the cache:
 
 ```
-# echo /usr/local/bin > /etc/ld.so.conf.d/local.conf
+# echo /usr/local/lib > /etc/ld.so.conf.d/local.conf
 # ldconfig
 ```
 
