@@ -29,6 +29,7 @@ Optionally, you may want to save the results of the service calls as variables s
 ## How to expose an External Service from your application ##
 
 You need to do two things to expose an external service from your application:
+
 1. You need to have http endpoints for web service calls that take in input parameters and returns data.
 1. You need to expose a special file on your service that declares which services you have, their URLs, and which input and  parameters each one has.
 
@@ -47,8 +48,6 @@ pin=1234
 Example return data (for variable return services):
 
 ```
-#!json
-
 {"result": "ok"}
 ```
 
@@ -66,8 +65,6 @@ A list of icons names that can be used in the "icon" attribute is here: http://s
 
 
 ```
-#!xml
-
 <verboice-service>
   <name>Health Center</name>
   <global-settings>
@@ -104,10 +101,7 @@ The Settings element is used to declare the parameters that will go to your web 
 
 
 ```
-#!xml
-
 <variable name="pin" display-name="Patient pin" type="string"/>
-
 ```
 
 Each variable has a unique technical name, a display name / label, and a type (only "string" is supported).
