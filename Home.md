@@ -13,9 +13,4 @@ Then you...
   * Once in, you create an application and specify the desired workflow
   * You configure your account to use your phone number
 
-And your are done!
-
-Of course, this is the big picture. You can also [[read about everything you can do with Verboice|Features]] or read the [[Getting Started|GettingStarted]] guide to try it out for yourself.
-
-For more info see the topics below
-
+And your are done! Check out the [[Getting Started|GettingStarted]] guide to try it out for yourself.
