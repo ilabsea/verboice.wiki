@@ -1,7 +1,0 @@
-<<milestone Release 2.6>>
-<<milestone Release 2.5>>
-<<milestone Release 2.4>>
-<<milestone Release 2.3.10>>
-<<milestone Release 2.3>>
-<<milestone Release 2.2>>
-<<milestone Release 2.1>>
