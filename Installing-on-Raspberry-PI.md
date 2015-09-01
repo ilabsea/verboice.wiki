@@ -1,6 +1,6 @@
-# Install Verboice on Raspbian (Debian Wheezy) #
+# Install Verboice on Raspbian #
 
-This document details 2 ways in which you can install Verboice on a Raspberry Pi.
+This document details 2 ways in which you can install Verboice on a Raspberry Pi (Debian Wheezy).
 
 # Easy method #
 
