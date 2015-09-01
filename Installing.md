@@ -5,7 +5,7 @@
 
 ## Using Vagrant ##
 
-[Vagrant](https://www.vagrantup.com/) provides an easy way of managing Virtual Machines. You will find a [Vagrantfile](https://github.com/instedd/verboice/blob/master/Vagrantfile) in the project's repository which will automatically provision VM running Ubuntu 12.04. This may be the easiest way to set up your own Verboice instance.
+[Vagrant](https://www.vagrantup.com/) provides an easy way of managing Virtual Machines. You will find a [Vagrantfile](https://github.com/instedd/verboice/blob/master/Vagrantfile) in the project's repository which will automatically provision a VM running Ubuntu 12.04. This may be the easiest way to set up your own Verboice instance.
 
 ## Manually ##
 
