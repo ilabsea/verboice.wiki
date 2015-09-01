@@ -11,18 +11,23 @@ This wiki page will guide you through setting up a SIP number to answer and make
 
 [Video: How to setup an account](https://www.youtube.com/watch?v=h0anFY-zvG8)
 
-## Create an application
+## Create a Project
 
-We will create an application which, when called, will say "Hello World".
+A project in Verboice is your starting point. A project contains the call flows that Verboice will execute when calling or being called, the audio resources, schedules for calling users, phone book and integrations.
 
-* In Verboice, click on the "Applications" tab
-* Click "Create a new Application"
-* For the name of the application type: Hello World
-* Select "Use a custom flow" from the dropdown that says "Use a callback url"
-* Click the "answer" link
-* Click the "say" link
-* In the text for "say" type: Hello World
-* Click the "hangup" link
+We will create a simple project which, when called, will say "Hello World".
+
+* In Verboice, click on the "Projects" tab
+* Click "Create a new Project"
+* Enter "Hello World" as the name of the project, leave Status Callback empty, and hit save
+
+Once on the project page, choose Call Flows, Add a new call flow, and choose to design your app in Verboice. This will give you the option to Go to Designer, where you will spend most of your time, tuning the actions you want Verboice to execute.
+
+At the designer, choose to add a new Play step. This basic building block will play an audio file or recording to the user. Select the newly added play step, give it a name, and configure the message to play.
+
+Every message will be saved as a resource, which you can later re-use. Give this new message a name, and choose whether to upload an audio file, record a message in your browser, or simply use text-to-speech to write a message and have Verboice automatically read it to the user.
+
+You will later want to come back to this page to set up more complex interactions (there are over 15 different step kinds), but for now, hit save and return to the Project page.
 
 [Video: How to create a Hello World application](https://www.youtube.com/watch?v=HEpSAyI0PCA)
 
@@ -30,7 +35,9 @@ We will create an application which, when called, will say "Hello World".
 
 ## Create a channel
 
-To receive phone calls we will be using a SIP account from http://sip2sip.info, so if you don't have a SIP address there you will need to go there and get one.
+Channels are the way Verboice has of communicating with the users. You can make use different providers, such as Twilio, Callcentric or Skype, or any other SIP-based aggregator. Note that channels can be shared between Projects, so you can have multiple projects in Verboice use the same channel for making calls; however, a channel must have one call flow defined for answering incoming calls.
+
+For now, we will be using a SIP account from http://sip2sip.info, so if you don't have a SIP address there you will need to go there and get one. SIP2SIP will allow you to perform calls between different accounts for free.
 
 Next we will tell Verboice to use this SIP address in your account:
 
@@ -49,14 +56,12 @@ Now we will call that sip2sip number to hear "Hello World".
 
 First we need another number from which to call, so you can go ahead and create another sip2sip account. In the following instructions we will call Verboice Number to the sip2sip number you configured in Verboice and User Number to the sip2sip number from which you will make the call.
 
-Depending on your operating system we'll guide you through downloading a software to configure that second phone number and call the first one.
+Depending on your operating system we'll guide you through downloading a software to configure that second phone number and call the first one. We will be using [Blink](http://icanblink.com/), but you can use any other SIP client you like, such as [Telephone](http://www.tlphn.com/).
 
-### Mac OsX
-
-* Download Blink: http://www.apple.com/downloads/macosx/email_chat/blink.html
+* Download Blink from http://icanblink.com/
 * Configure the User Number as described in http://icanblink.com/help.phtml#sip_accounts
 * In the field where it says "Search Contacts or Enter Address" enter the Verboice Number and press Enter or click on the green telephone icon.
-* You should hear a woman saying "Hello World"'
+* You should hear the "Hello World"' audio.
 
 ## Making calls from the number
 
