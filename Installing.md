@@ -3,7 +3,11 @@
 ##Do you need this?##
 [InSTEDD](http://instedd.org) provides a hosted [Verboice](http://verboice.instedd.org) server for free for non-commercial uses. We monitor, maintain, support and update this server but we won't be able to do the same with yours. You would only need to install your own server if you need to connect hardware modems to it or you are running a commercial application.
 
-## Requirements ##
+## Using Vagrant ##
+
+[Vagrant](https://www.vagrantup.com/) provides an easy way of managing Virtual Machines. You will find a [Vagrantfile](https://github.com/instedd/verboice/blob/master/Vagrantfile) in the project's repository which will automatically provision VM running Ubuntu 12.04. This may be the easiest way to set up your own Verboice instance.
+
+## Manually ##
 
 ### Erlang ###
 Verboice requires Erlang R16 and Ubuntu comes with an older version. To properly satisfy this requirement, install first the packages from Erlang Solutions:
