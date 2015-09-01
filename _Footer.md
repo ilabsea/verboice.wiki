@@ -1,0 +1,1 @@
+[Verboice](http://verboice.instedd.org/) | [InSTEDD](http://instedd.org/) | [InSTEDD Tech Group](https://groups.google.com/forum/#!forum/instedd-tech)
