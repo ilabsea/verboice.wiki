@@ -1,4 +1,4 @@
-## WARNING! This page is very outdated and this might not work with the latest Verboice versions. Please use instructions described here: [Install Verboice on Ubuntu 12.04](https://bitbucket.org/instedd/verboice/wiki/Installation.md) ##
+**This page is outdated and this might not work with the latest Verboice versions. Please use instructions described here: [[Install Verboice on Ubuntu 12.04|Installation.md]]**
 
 Follow these steps to get Verboice running on top of Elastix 2.3.0 or 2.4.0 which runs on CentOS 5.7. These instructions assume that you already have Elastix installed and running, and you are able to login as root to run these shell commands.
 Prerequisites
