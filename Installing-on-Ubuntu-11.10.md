@@ -1,6 +1,6 @@
 # Install Verboice on Ubuntu 11.10
 
-**These instructions are deprecated. Please refer to [[Installation on Ubuntu 12|Installation]]**
+**These instructions are deprecated. Please refer to [[Installation on Ubuntu 12|Installation]].**
 
 Follow these instructions to get Verboice up and running on Ubuntu 11.10. This may work for other versions of Ubuntu as well but it has not been tested.
 
