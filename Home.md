@@ -28,6 +28,7 @@ You may find more info on configuring different kind of channels here:
 * [[Twilio|ChannelHelpTwilio]]
 * [[Callcentric|ChannelHelpCallcentric]]
 * [[Skype|ChannelHelpSkype]]
+* [[Nexmo|ChannelHelpNexmo]]
 
 ## Installation
 
