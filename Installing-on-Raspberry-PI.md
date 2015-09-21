@@ -50,7 +50,7 @@ Clone the Verboice sources into `/opt/verboice`:
 ```
 #!bash
 cd /opt
-git clone https://bitbucket.org/instedd/verboice
+git clone https://github.com/instedd/verboice.git
 git fetch && git checkout raspberry_pi
 ```
 Create database:
