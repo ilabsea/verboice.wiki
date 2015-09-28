@@ -21,7 +21,7 @@ You can ask any questions about Verboice on the [InSTEDD Tech Google Group](http
 
 ## Channels
 
-A Channel is how Verboice makes and receives calls. Verboice supports many different aggregators, such as Callcentric, Twilio or Skype, as well as most SIP-based aggregators. You can also use a local SIP-enabled appliance, such as a [Voiceblue gateway](www.2n.cz/en/products/gsm-gateways/voip/voiceblue-next/), for placing calls locally.
+A Channel is how Verboice makes and receives calls. Verboice supports many different aggregators, such as Callcentric, Twilio or Skype, as well as most SIP-based aggregators. You can also use a local SIP-enabled appliance, such as a [[Voiceblue gateway|Gateway-Voiceblue]], for placing calls locally.
 
 You may find more info on configuring different kind of channels here:
 
