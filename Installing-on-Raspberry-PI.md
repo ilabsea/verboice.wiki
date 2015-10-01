@@ -15,6 +15,7 @@ You can install it using the Raspberry Pi
 
 ### Erlang ###
 Verboice requires Erlang and Raspbian does not have it pre-installed. To properly satisfy this requirement, you first need to install the packages from Erlang Solutions by running the following commands from a terminal inside your Raspberry Pi:
+(if it asks for distribution name, put `wheezy`)
 
 ```
 #!bash
