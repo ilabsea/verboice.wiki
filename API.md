@@ -1,5 +1,3 @@
-= Verboice API =
-
 == Libraries ==
 
 There are some libraries for accessing this API in several languages:
