@@ -1,6 +1,6 @@
 = Verboice API2 =
 
-<<toc 2>>
+<<toc>>
 
 == Libraries ==
 
