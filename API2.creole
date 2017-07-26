@@ -1,6 +1,6 @@
 = Verboice API2 =
 
-<<toc>>
+<<toc path depth>>
 
 == Libraries ==
 
