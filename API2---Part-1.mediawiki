@@ -19,7 +19,7 @@ There are some libraries for accessing this API in several languages:
 
 Example request:
 
-{{{HTTP POST /api2/auth}}}
+{{{ HTTP POST /api2/auth }}}
 
 {{{
 {
